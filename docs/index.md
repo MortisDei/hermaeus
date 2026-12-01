@@ -58,6 +58,7 @@ Check `Directory.Build.props` and the changelog for release status.
 | Topic | Document |
 | --- | --- |
 | Repository architecture and working contract | [`AGENTS.md`](../AGENTS.md) |
+| Architecture decision records | [`decisions/`](decisions/README.md) |
 | Current security controls and threat model | [`security-review.md`](security-review.md) |
 | Open security hardening | [`security-roadmap.md`](security-roadmap.md) |
 | Test shape, execution, coverage, and guard rules | [`testing.md`](testing.md) |
