@@ -48,28 +48,43 @@ public static class LocalApiEndpoints
             var messages = req.Messages.Select(m => new ChatMessage(m.Role, m.Content, ReasoningContent: m.ReasoningContent)).ToList();
             var options = BuildChatOptions(req, settingsService.Settings.Llm, profiles.Get(req.ModelId));
 
-            if (req.Stream)
-            {
-                var streamedUsage = await StreamSseAsync(http, llm, req.ModelId, messages, options, ct);
-                await LogCallAsync(traces, client, selfReported, "chat.completions", sw, string.Empty, ct,
-                    modelId: req.ModelId, promptTokens: streamedUsage?.PromptTokens, completionTokens: streamedUsage?.CompletionTokens);
-                return Results.Empty;
-            }
-
-            var content = new StringBuilder();
-            var reasoning = new StringBuilder();
             ChatTokenUsage? usage = null;
-            await foreach (var evt in llm.StreamChatAsync(req.ModelId, messages, options, ct))
+            var error = string.Empty;
+            try
             {
-                content.Append(evt.ContentDelta);
-                reasoning.Append(evt.ReasoningDelta);
-                if (evt.Usage is not null)
-                    usage = evt.Usage;
-            }
+                if (req.Stream)
+                {
+                    usage = await StreamSseAsync(http, llm, req.ModelId, messages, options, ct);
+                    return Results.Empty;
+                }
 
-            await LogCallAsync(traces, client, selfReported, "chat.completions", sw, string.Empty, ct,
-                modelId: req.ModelId, promptTokens: usage?.PromptTokens, completionTokens: usage?.CompletionTokens);
-            return Results.Ok(new ChatCompletionResponse(content.ToString(), usage?.PromptTokens, usage?.CompletionTokens, reasoning.ToString()));
+                var content = new StringBuilder();
+                var reasoning = new StringBuilder();
+                await foreach (var evt in llm.StreamChatAsync(req.ModelId, messages, options, ct))
+                {
+                    content.Append(evt.ContentDelta);
+                    reasoning.Append(evt.ReasoningDelta);
+                    if (evt.Usage is not null)
+                        usage = evt.Usage;
+                }
+
+                return Results.Ok(new ChatCompletionResponse(content.ToString(), usage?.PromptTokens, usage?.CompletionTokens, reasoning.ToString()));
+            }
+            catch (OperationCanceledException)
+            {
+                error = "request cancelled";
+                throw;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                throw;
+            }
+            finally
+            {
+                await LogCallAsync(traces, client, selfReported, "chat.completions", sw, error, CancellationToken.None,
+                    modelId: req.ModelId, promptTokens: usage?.PromptTokens, completionTokens: usage?.CompletionTokens);
+            }
         });
 
         app.MapGet("/v1/memory/query", async (string q, int? limit, IMemoryStore memories, ITraceStore traces, HttpContext http, CancellationToken ct) =>
@@ -241,7 +256,7 @@ public static class LocalApiEndpoints
     /// </summary>
     private static LlmChatOptions BuildChatOptions(ChatCompletionRequest req, LlmSettings defaults, ModelProfile? profile) => new()
     {
-        Temperature = req.Temperature ?? LlmChatOptions.Default.Temperature,
+        Temperature = req.Temperature ?? profile?.DefaultTemperature ?? defaults.Temperature,
         MaxTokens = req.MaxTokens,
         TopP = req.TopP ?? profile?.DefaultTopP ?? defaults.TopP,
         TopK = req.TopK ?? profile?.DefaultTopK ?? defaults.TopK,
@@ -357,6 +372,8 @@ public static class LocalApiEndpoints
     {
         try
         {
+            using var logCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            logCts.CancelAfter(TimeSpan.FromSeconds(5));
             await traces.AppendAsync(new TraceRecord
             {
                 Kind = TraceKind.LocalApi,
@@ -369,7 +386,7 @@ public static class LocalApiEndpoints
                 TotalTokens = (promptTokens ?? 0) + (completionTokens ?? 0),
                 Error = error,
                 DetailJson = JsonSerializer.Serialize(new { client, selfReportedClient, datasetId = datasetId ?? string.Empty })
-            }, ct);
+            }, logCts.Token);
         }
         catch
         {

@@ -16,7 +16,7 @@ public sealed class NavigationHighlightTests
         Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../"));
 
     private static string ViewModelSource =>
-        File.ReadAllText(Path.Combine(RepoRoot, "src", "Hermaeus.ViewModels", "MainWindowViewModel.cs"));
+        string.Concat(Directory.EnumerateFiles(Path.Combine(RepoRoot, "src", "Hermaeus.ViewModels"), "MainWindowViewModel*.cs").OrderBy(p => p).Select(File.ReadAllText));
 
     [Fact]
     public void Every_panel_bool_is_notified_when_the_active_panel_changes()

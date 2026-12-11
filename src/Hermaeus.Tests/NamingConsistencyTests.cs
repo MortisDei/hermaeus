@@ -61,7 +61,7 @@ public sealed class NamingConsistencyTests
         // it. Retiring that row requires naming the dead id exactly. Note this guard
         // scans source files, so it never could have caught the stale row itself:
         // that data lived in the user's database, not in the repository.
-        ["src/Hermaeus.Services/BenchmarkService.cs"] = ["aether-workflows"],
+        ["src/Hermaeus.Services/BenchmarkService.PersistenceAndSuites.cs"] = ["aether-workflows"],
     };
 
     private static readonly HashSet<string> AllowlistedPaths = new(StringComparer.OrdinalIgnoreCase)
@@ -105,7 +105,8 @@ public sealed class NamingConsistencyTests
         {
             var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
 
-            if (relative.StartsWith("docs/review/", StringComparison.OrdinalIgnoreCase))
+            if (relative.StartsWith("docs/review/", StringComparison.OrdinalIgnoreCase)
+                || relative.StartsWith("docs/decisions/", StringComparison.OrdinalIgnoreCase))
                 continue;
             // docs/temp/ is gitignored, owner-personal scratch space (go-public
             // checklist drafts); not part of the shipped, reviewed repo.

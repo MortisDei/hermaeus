@@ -23,7 +23,7 @@ public sealed class LabEvidenceLayoutTests
     [Fact]
     public void Evidence_refresh_clears_selection_before_rebuilding_the_bound_rows()
     {
-        var source = File.ReadAllText(Path.Combine(RepoRoot, "src", "Hermaeus.ViewModels", "LabViewModel.cs"));
+        var source = string.Concat(Directory.EnumerateFiles(Path.Combine(RepoRoot, "src", "Hermaeus.ViewModels"), "LabViewModel*.cs").OrderBy(p => p).Select(File.ReadAllText));
         var clearSelection = source.IndexOf("SelectedExperience = null;", StringComparison.Ordinal);
         var clearRows = source.IndexOf("Experiences.Clear();", clearSelection, StringComparison.Ordinal);
 

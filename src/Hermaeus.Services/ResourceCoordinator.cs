@@ -23,6 +23,7 @@ public sealed class ResourceCoordinator : IResourceCoordinator, IDisposable
     private readonly IResourceConsumerRegistry _registry;
     private readonly SemaphoreSlim _decisionGate = new(1, 1);
     private readonly Dictionary<string, ActiveReservation> _reservations = new(StringComparer.Ordinal);
+    private readonly Lock _historyLock = new();
     private readonly LinkedList<ResourceWorkloadPlan> _recentPlans = [];
     private readonly LinkedList<ResourceReleaseReceipt> _recentReleaseReceipts = [];
     private bool _disposed;
@@ -37,9 +38,8 @@ public sealed class ResourceCoordinator : IResourceCoordinator, IDisposable
     {
         get
         {
-            _decisionGate.Wait();
-            try { return _recentPlans.ToArray(); }
-            finally { _decisionGate.Release(); }
+            lock (_historyLock)
+                return _recentPlans.ToArray();
         }
     }
 
@@ -47,9 +47,8 @@ public sealed class ResourceCoordinator : IResourceCoordinator, IDisposable
     {
         get
         {
-            _decisionGate.Wait();
-            try { return _recentReleaseReceipts.ToArray(); }
-            finally { _decisionGate.Release(); }
+            lock (_historyLock)
+                return _recentReleaseReceipts.ToArray();
         }
     }
 
@@ -292,9 +291,12 @@ public sealed class ResourceCoordinator : IResourceCoordinator, IDisposable
 
     private void RememberPlan(ResourceWorkloadPlan plan)
     {
-        _recentPlans.AddFirst(plan);
-        while (_recentPlans.Count > 16)
-            _recentPlans.RemoveLast();
+        lock (_historyLock)
+        {
+            _recentPlans.AddFirst(plan);
+            while (_recentPlans.Count > 16)
+                _recentPlans.RemoveLast();
+        }
     }
 
     private void CleanupExpiredReservations()
@@ -313,14 +315,18 @@ public sealed class ResourceCoordinator : IResourceCoordinator, IDisposable
         var boundedReason = string.IsNullOrWhiteSpace(reason) ? "released" : reason.Trim();
         if (boundedReason.Length > 512)
             boundedReason = boundedReason[..512];
-        _recentReleaseReceipts.AddFirst(new ResourceReleaseReceipt(
+        var receipt = new ResourceReleaseReceipt(
             reservation.ReservationId,
             reservation.Plan.PlanId,
             reservation.Plan.RequestedConsumerId,
             boundedReason,
-            DateTime.UtcNow));
-        while (_recentReleaseReceipts.Count > 32)
-            _recentReleaseReceipts.RemoveLast();
+            DateTime.UtcNow);
+        lock (_historyLock)
+        {
+            _recentReleaseReceipts.AddFirst(receipt);
+            while (_recentReleaseReceipts.Count > 32)
+                _recentReleaseReceipts.RemoveLast();
+        }
     }
 
     private void EnsureActive(ActiveReservation reservation)

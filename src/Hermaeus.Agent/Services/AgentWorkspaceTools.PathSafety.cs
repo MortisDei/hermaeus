@@ -1,0 +1,135 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using Hermaeus.Core.Services;
+using Hermaeus.Agent.Models;
+
+namespace Hermaeus.Agent.Services;
+
+public sealed partial class AgentWorkspaceTools
+{
+    private static int PathDepthBelow(string scope, string fullPath)
+    {
+        var relative = Path.GetRelativePath(scope, fullPath).Replace('\\', '/');
+        return relative.Count(c => c == '/') + 1;
+    }
+
+    public static string ResolveWorkspaceRoot(string workspaceRoot)
+    {
+        if (string.IsNullOrWhiteSpace(workspaceRoot))
+            throw new InvalidOperationException("Workspace root is required.");
+
+        var root = Path.GetFullPath(workspaceRoot);
+        if (!Directory.Exists(root))
+            throw new DirectoryNotFoundException($"Workspace root does not exist: {root}");
+
+        return root;
+    }
+
+    public static string ResolveSafePath(string workspaceRoot, string relativePath)
+    {
+        if (Path.IsPathRooted(relativePath))
+            throw new InvalidOperationException("Agent paths must be relative to the workspace root.");
+
+        var full = Path.GetFullPath(Path.Combine(workspaceRoot, relativePath));
+        var rootWithSep = workspaceRoot.EndsWith(Path.DirectorySeparatorChar)
+            ? workspaceRoot
+            : workspaceRoot + Path.DirectorySeparatorChar;
+        var comparison = PathComparison;
+        if (!full.StartsWith(rootWithSep, comparison)
+            && !string.Equals(full, workspaceRoot, comparison))
+        {
+            throw new InvalidOperationException("Agent path escapes the workspace root.");
+        }
+
+        if (full.Split(Path.DirectorySeparatorChar).Any(part => IgnoredDirectories.Contains(part)))
+            throw new InvalidOperationException("Agent path is inside an ignored directory.");
+
+        if (PathHasSymlinkAncestor(workspaceRoot, full))
+            throw new InvalidOperationException("Agent paths cannot reference symbolic links.");
+
+        return full;
+    }
+
+    private static IEnumerable<string> EnumerateSafeFiles(string root, int maxFileBytes)
+    {
+        var pending = new Stack<string>();
+        pending.Push(root);
+        while (pending.Count > 0)
+        {
+            var dir = pending.Pop();
+            IEnumerable<string> childDirs;
+            try { childDirs = Directory.EnumerateDirectories(dir); }
+            catch { continue; }
+
+            foreach (var child in childDirs)
+            {
+                if (!IgnoredDirectories.Contains(Path.GetFileName(child)) && !IsSymlink(child))
+                    pending.Push(child);
+            }
+
+            IEnumerable<string> files;
+            try { files = Directory.EnumerateFiles(dir); }
+            catch { continue; }
+
+            foreach (var file in files)
+            {
+                var info = new FileInfo(file);
+                if (IsSafeTextFile(info, maxFileBytes))
+                    yield return file;
+            }
+        }
+    }
+
+    internal static bool IsSafeTextFile(FileInfo info, int maxFileBytes)
+    {
+        if (!info.Exists || info.Length > maxFileBytes) return false;
+        if (info.DirectoryName?.Split(Path.DirectorySeparatorChar).Any(part => IgnoredDirectories.Contains(part)) == true)
+            return false;
+        if (IsSymlink(info.FullName))
+            return false;
+        return SupportedTextFileTypes.IsSupported(info.Name);
+    }
+
+    private static bool PathHasSymlinkAncestor(string root, string fullPath)
+    {
+        var rootFull = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var current = Path.GetFullPath(fullPath);
+        var directory = Path.GetDirectoryName(current);
+        var comparison = PathComparison;
+        while (!string.IsNullOrWhiteSpace(directory)
+               && directory.StartsWith(rootFull, comparison))
+        {
+            if (IsSymlink(directory))
+                return true;
+            if (string.Equals(directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), rootFull, comparison))
+                break;
+            directory = Path.GetDirectoryName(directory);
+        }
+
+        return false;
+    }
+
+    private static bool IsSymlink(string path)
+    {
+        try
+        {
+            return File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string ToRelative(string root, string fullPath) =>
+        Path.GetRelativePath(root, fullPath).Replace('\\', '/');
+
+    private static StringComparison PathComparison =>
+        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    private static string CompactSnippet(string text)
+    {
+        var flat = string.Join(' ', text.Split(default(string[]), StringSplitOptions.RemoveEmptyEntries));
+        return flat.Length > 240 ? flat[..237] + "..." : flat;
+    }
+}
