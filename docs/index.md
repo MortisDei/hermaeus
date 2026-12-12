@@ -78,8 +78,9 @@ extensions. They are not shipped-feature references:
 
 - [R31 deferred ledger](review/deferred.md).
 - [R34: Harden, Simplify, Accelerate](review/r34/README.md), the active
-  source-grounded planning pack and dependency roadmap. No R34 implementation
-  is claimed by the plan.
+  source-grounded planning pack and dependency roadmap. Implementation
+  evidence and current release gates are recorded in the numbered follow-ups;
+  the plan does not establish release readiness.
 - [RAG evaluation harness plan](rag-eval-harness.md), which proposes work beyond
   the native evaluation surface described in [`rag.md`](rag.md).
 - The watchlists and dated upstream audits linked from

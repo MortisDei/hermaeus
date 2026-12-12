@@ -2,7 +2,11 @@
 
 Planning date: 2026-10-16 (Australia). Branch: `r34/round`.
 Source baseline: `23cec510c86a65d71c0dbffeaebe31b33973c8f5`, released as
-`v0.41.0-beta` (R33). **Plan approved; implementation in progress.**
+`v0.41.0-beta` (R33). **Plan approved; implementation remains active, and
+release gates are not all closed.** Current development metadata is
+`0.42.0-beta`; no matching tag or release exists. See
+[24](24-release-and-archive-reconciliation.md) for current release and archive
+evidence.
 
 One authority. One representation. One lifecycle. Prefer framework capability,
 delete redundant code, and measure before optimising. Research is not adoption.
@@ -36,6 +40,8 @@ all publication. Small verified local implementation commits are authorised; pub
 | [20-targeted-review-followup.md](20-targeted-review-followup.md) | Independent-review hypotheses, reproduced export cleanup defect, endpoint/process regressions and inactive-vault verification |
 | [21-independent-branch-audit.md](21-independent-branch-audit.md) | Full 30-commit review, ranked findings, bounded repairs, fresh verification and remaining release gates |
 | [22-crash-diagnostics-and-windows-acceptance.md](22-crash-diagnostics-and-windows-acceptance.md) | A06 dump-capture validation, repeated Linux suites, partial Windows acceptance and native surface repair |
+| [23-file-size-guardrail-and-decomposition.md](23-file-size-guardrail-and-decomposition.md) | 555-line file-size guard, decomposition, ResourceCoordinator history lock and LocalApi hardening |
+| [24-release-and-archive-reconciliation.md](24-release-and-archive-reconciliation.md) | Current version, automated verification, open release gates and archive-retirement audit |
 
 ## Evidence vocabulary
 

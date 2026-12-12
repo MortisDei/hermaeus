@@ -1,7 +1,7 @@
 # Disposition Record: Review Round 33 (r33)
 
 - **Review Period**: September-October 2026
-- **Release Target**: `0.40.0-beta` (finalized at PR #20, merge commit `23cec51`)
+- **Release Target**: `0.41.0-beta` (finalized at PR #20, merge commit `23cec51`)
 - **Disposition Status**: Provisional (pending independent maintainer verification)
 - **Recorded Date**: 2026-11-02
 

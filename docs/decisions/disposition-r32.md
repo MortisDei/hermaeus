@@ -1,7 +1,7 @@
 # Disposition Record: Review Round 32 (r32)
 
 - **Review Period**: August-September 2026
-- **Release Target**: `0.39.0-beta` (finalized at PR #15, merge commit `c944feb`)
+- **Release Target**: `0.40.0-beta` (finalized at PR #15, merge commit `c944feb`)
 - **Disposition Status**: Provisional (pending independent maintainer verification)
 - **Recorded Date**: 2026-11-02
 
@@ -47,7 +47,7 @@ The following durable engineering knowledge from Round 32 is preserved across ac
 
 ## 4. Unresolved Questions and Historical Gaps
 
-- None identified. Full workload resource coordination and temporal memory lineage verified in `0.39.0-beta`.
+- None identified. Full workload resource coordination and temporal memory lineage verified in `0.40.0-beta`.
 
 ## 5. Provisional Retirement Assessment
 

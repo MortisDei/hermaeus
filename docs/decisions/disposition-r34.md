@@ -3,7 +3,7 @@
 - Review Round: R34 (Harden, Simplify, Accelerate)
 - Review Document Path: `docs/review/r34/` (Active round pack)
 - Disposition Status: Provisional (Active round on `r34/round`; not ready for retirement)
-- Audit Date: 2026-11-02
+- Audit Date: 2026-12-12
 
 ## 1. Architectural Decisions Extracted
 
@@ -76,3 +76,16 @@ The following commits on branch `r34/round` were audited in conjunction with the
 
 - **Archive Readiness:** NOT READY FOR RETIREMENT.
 - **Rationale:** Round 34 represents active, in-flight engineering on branch `r34/round`. The pack documents in `docs/review/r34/` are live working plans, threat models, and validation checklists. They must remain intact throughout the active development lifecycle of Round 34.
+
+## 6. Release Preparation Evidence
+
+The current release and archive audit is recorded in
+[`docs/review/r34/24-release-and-archive-reconciliation.md`](../review/r34/24-release-and-archive-reconciliation.md).
+Development metadata is `0.42.0-beta`; this is not a tag or published release.
+The canonical build, test and coverage results are above the configured
+coverage floor, but do not close owner-gated or unresolved release criteria.
+
+R1-R33 disposition records remain provisional pending independent maintainer
+verification. R32 and R33 release-target references were corrected in their
+disposition records; this does not authorize removal of their archived packs.
+The archive-retirement decision remains NOT READY FOR RETIREMENT.
