@@ -244,7 +244,7 @@ public partial class RagViewModel
         var confirmed = RequestDeleteDatasetConfirmation is not null
             ? await RequestDeleteDatasetConfirmation(item)
             : false;
-        
+
         if (!confirmed)
             return;
 
@@ -260,7 +260,7 @@ public partial class RagViewModel
 
             await LoadDatasetsAsync();
             await RefreshDatasetManagerAsync();
-            
+
             StatusMessage = $"Dataset '{item.Dataset.Name}' deleted.";
             _toasts.Show("Dataset deleted", $"'{item.Dataset.Name}' has been removed.", ToastKind.Info, 5000);
             _logs.Add(new RuntimeLogEntry(DateTime.UtcNow, RuntimeLogLevel.Info, RuntimeLogCategory.Rag,
