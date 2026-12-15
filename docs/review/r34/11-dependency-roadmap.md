@@ -255,9 +255,11 @@ lifecycle/font/tooltip decisions. Phase numbers do not create six waterfalls.
 ### D3: upstream/native equivalence trials
 
 - **P1, Desktop; M.** Prerequisite: L1. Evidence: F03/F04 and DEL-05.
-- **Scope:** trial built-in tooltips on pinned framework; compare wheel/modal
-  capabilities; assess 12.1.4 upgrade separately if it solves a reproduced need.
-  No helper deletion or version change on release-note trust alone.
+- **Scope:** trial built-in tooltips on the pinned 12.1.4 framework; compare
+  wheel/modal capabilities. The owner-directed 12.1.4 package update is recorded
+  in [13](13-execution-and-evidence.md); it does not prove a reproduced issue is
+  fixed or close this package's native-equivalence gates. No helper deletion or
+  further version change on release-note trust alone.
 - **Acceptance:** tooltip boundary/flicker/dismissal/theme/DPI/native interaction
   matrix on both platforms, plus retained IconBarCursor behaviour. Wheel/modal
   retain whole contracts or stay. Record exact lines/bytes deleted or Retain.

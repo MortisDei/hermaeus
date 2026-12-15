@@ -11,6 +11,12 @@ limit.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the Avalonia framework packages to 12.1.4 and refreshed pinned
+  GitHub Actions for .NET setup and artifact transfer. R34 native and platform
+  acceptance remains open.
+
 ## [0.42.0-beta] - 2026-12-12
 
 ### Added

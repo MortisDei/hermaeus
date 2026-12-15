@@ -238,3 +238,30 @@ two originally verified notices alone did not close those obligations.
 - **B1/G1:** target-host performance baselines/native workflows and unresolved
   native-package/asset redistribution terms remain open. Later actual RID
   archive and available notice-delivery checks are recorded in 16.
+
+## Owner-directed dependency update (2026-12-15)
+
+At the owner's direction, the six pending Dependabot updates from PRs #21,
+#22, #24, #25, #26 and #27 were integrated into `r34/round`: Avalonia,
+Avalonia.Desktop, Avalonia.Themes.Fluent and Avalonia.Fonts.Inter move together
+to 12.1.4; setup-dotnet, upload-artifact and download-artifact use the updated
+pinned commits. AvaloniaEdit remains 12.0.0. The R34 source-baseline inventory
+in 03 remains historical. Versioned legal evidence for the resolved 12.1.4
+Avalonia package closure is indexed in
+[`docs/third-party/README.md`](../../third-party/README.md).
+
+**VE, 2026-12-15:**
+
+- `dotnet build Hermaeus.sln` and `dotnet build Hermaeus.sln -c Release`
+  passed with zero warnings or errors.
+- The focused `ThirdPartyNoticeGuardTests.Every_redistributed_package_is_named_in_the_third_party_notices`
+  test passed.
+- `dotnet test src/Hermaeus.Tests/Hermaeus.Tests.csproj --no-restore
+  --results-directory "%TEMP%\hermaeus-tests-r34-dependabot"` passed all
+  3,216 sequential tests with zero failures and zero skips.
+- `pwsh ./scripts/coverage.ps1` passed all 3,216 tests and measured 73.44%
+  line coverage (62,032/84,462), above the 60% floor.
+
+This dependency update does not close D3's tooltip/native-equivalence matrix,
+establish a Hermaeus lifetime fix, or satisfy remaining Windows/Linux owner
+acceptance. No GUI pass is claimed.

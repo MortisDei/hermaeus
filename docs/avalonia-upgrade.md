@@ -9,13 +9,13 @@ for the containment rationale.
 
 The Avalonia framework packages (`Avalonia`, `Avalonia.Desktop`,
 `Avalonia.Themes.Fluent`, and `Avalonia.Fonts.Inter`) are pinned to the same
-exact `12.1.3` version in `src/Hermaeus.Desktop/Hermaeus.Desktop.csproj`.
+exact `12.1.4` version in `src/Hermaeus.Desktop/Hermaeus.Desktop.csproj`.
 `Avalonia.AvaloniaEdit` is pinned to its latest published `12.0.0` release
 (NuGet checked 2026-10-06) because
 it remains on a separate package line. Its package dependency targets Avalonia
-12.0.0 or newer, so restore resolves it against the 12.1.3 framework. This is the only
-intentional package-family version difference and must be checked whenever the
-framework moves.
+12.0.0 or newer, so restore resolves it against the 12.1.4 framework. This is
+the only intentional package-family version difference and must be checked
+whenever the framework moves.
 
 ## R33 patch update
 
@@ -51,9 +51,15 @@ deferred-close logic is present in the exact 12.1.3 ToolTipService source.
 R34 plans a bounded built-in tooltip comparison; no workaround is removed
 until Windows and Linux/COSMIC pointer, popup, theme and DPI checks pass.
 
-Avalonia 12.1.4 was published on 2026-10-09. R34 records it as a separate
-compatibility/native-validation candidate, not an adopted pin or proof of a
-Hermaeus lifetime fix. See [R34 framework decisions](review/r34/02-architecture-framework-and-deletion.md).
+## R34 patch update
+
+On 2026-12-15, the owner directed integrating the pending Dependabot updates
+into `r34/round`. All four Avalonia framework packages now use 12.1.4, while
+AvaloniaEdit remains at 12.0.0. The associated setup-dotnet and artifact action
+pins were updated in the same maintenance batch. This adoption does not prove a
+Hermaeus lifetime fix or close R34's tooltip, native-equivalence, or platform
+acceptance gates. See the [R34 dependency evidence](review/r34/13-execution-and-evidence.md)
+and [framework decisions](review/r34/02-architecture-framework-and-deletion.md).
 
 ## When to upgrade
 
